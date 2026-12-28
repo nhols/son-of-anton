@@ -1,0 +1,15 @@
+[Unit]
+Description=Son of Anton: Eufy bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=anton
+WorkingDirectory=/opt/son-of-anton/bridge
+ExecStart=/usr/bin/node --env-file=../.env server.mjs
+Restart=always
+RestartSec=5
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

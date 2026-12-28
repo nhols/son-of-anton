@@ -1,0 +1,15 @@
+[Unit]
+Description=Son of Anton: clip analysis and Telegram agent
+After=network-online.target son-of-anton-bridge.service
+Wants=network-online.target son-of-anton-bridge.service
+
+[Service]
+User=anton
+WorkingDirectory=/opt/son-of-anton
+ExecStart=/usr/local/bin/uv run --no-sync --env-file .env son-of-anton run
+Restart=always
+RestartSec=5
+MemoryMax=500M
+
+[Install]
+WantedBy=multi-user.target
