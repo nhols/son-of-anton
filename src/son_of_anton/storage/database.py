@@ -73,6 +73,15 @@ CREATE TABLE IF NOT EXISTS schedules (
     last_run_at TEXT,
     created_at  TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS pushes (
+    id          INTEGER PRIMARY KEY,
+    received_at TEXT NOT NULL,               -- UTC, when the bridge got it
+    device_sn   TEXT,
+    event_type  INTEGER,
+    event_name  TEXT,
+    record_id   INTEGER,                     -- the recording it announces, if any
+    payload     TEXT NOT NULL                -- JSON, as Eufy sent it
+);
 """
 
 

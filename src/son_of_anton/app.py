@@ -15,7 +15,7 @@ from son_of_anton.eufy import Bridge, Clip, parse
 from son_of_anton.justpark import Bookings, Feed
 from son_of_anton.pipeline.intake import Intake
 from son_of_anton.pipeline.run import Pipeline
-from son_of_anton.storage import cameras
+from son_of_anton.storage import cameras, pushes
 from son_of_anton.storage import settings as switches
 from son_of_anton.storage.backup import Backup
 from son_of_anton.telegram import Chat
@@ -26,6 +26,7 @@ log = logging.getLogger(__name__)
 
 async def listen(bridge: Bridge, intake: Intake, conn: sqlite3.Connection) -> None:
     async for event in bridge.events():
+        pushes.save(conn, event)
         new = parse(event)
         if new and cameras.watched(conn, new.device_sn) and intake.offer(new):
             log.info("queued %s from %s", new.record_id, new.device_sn)

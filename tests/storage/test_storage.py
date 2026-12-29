@@ -15,6 +15,7 @@ from son_of_anton.storage import (
     memories,
     messages,
     prompts,
+    pushes,
     schedules,
     settings,
     zones,
@@ -184,3 +185,25 @@ async def test_the_backup_is_a_whole_database_taken_once_a_day_after_three(
     (tmp_path / "restored.db").write_bytes(written["argus-mon.db"])
     restored = sqlite3.connect(tmp_path / "restored.db")
     assert restored.execute("SELECT text FROM memories").fetchall() == [("kept",)]
+
+
+def test_every_push_is_kept_as_it_arrived(conn: sqlite3.Connection) -> None:
+    payload = {"record_id": 39, "file_path": "/hdd/20261228122645/20261228122645.zxvideo"}
+    pushes.save(
+        conn,
+        {
+            "receivedAt": "2026-12-28T12:26:50.000Z",
+            "deviceSn": CAMERA,
+            "eventType": 3101,
+            "eventName": "MOTION_DETECTION",
+            "payload": payload,
+        },
+    )
+    pushes.save(conn, {"payload": {"device_sn": CAMERA}})
+
+    rows = conn.execute(
+        "SELECT received_at, device_sn, event_type, event_name, record_id, payload FROM pushes"
+    ).fetchall()
+    assert rows[0][:5] == ("2026-12-28T12:26:50.000Z", CAMERA, 3101, "MOTION_DETECTION", 39)
+    assert json.loads(rows[0][5]) == payload
+    assert rows[1][0] and rows[1][1:5] == (CAMERA, None, None, None)
