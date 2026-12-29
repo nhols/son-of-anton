@@ -266,6 +266,14 @@ async def test_it_can_remember_pause_for_a_while_and_schedule_jobs(group: Group)
     assert "- [1] The red hatchback belongs to a relative." in group.script.instructions
 
 
+@STEPS("group", [[]], indirect=True)
+async def test_it_is_offered_web_search(group: Group) -> None:
+    group.says(60, "when do the clocks change?")
+    await group.session.idle()
+
+    assert [tool.kind for tool in group.script.native_tools] == ["web_search"]
+
+
 @STEPS(
     "group",
     [

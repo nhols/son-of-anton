@@ -103,6 +103,7 @@ class Script:
     def respond(self, history: list[ModelMessage], info: AgentInfo) -> ModelResponse:
         self.seen.append(list(history))
         self.instructions = info.instructions or ""
+        self.native_tools = info.model_request_parameters.native_tools
         if not self.steps:
             return ModelResponse(parts=[TextPart("done")])
         name, args = self.steps.pop(0)

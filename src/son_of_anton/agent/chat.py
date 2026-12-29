@@ -4,6 +4,7 @@ import json
 import sqlite3
 
 from pydantic_ai import Agent
+from pydantic_ai.capabilities import WebSearch
 
 from son_of_anton import clock
 from son_of_anton.agent.deps import Deps
@@ -34,6 +35,7 @@ How the system you are part of works:
   knowing later and for how the household wants alerts handled: the notifier reads them too, so
   this is how you change what gets alerted.
 - Recurring jobs made with `schedule` run you again later with a brief you wrote for yourself.
+- You can search the web, for things the cameras and this chat cannot tell you.
 
 Messages are given as JSON: `id`, `at`, `from`, `text`, `reply_to` (the id replied to), `media`
 (the kind of attachment, if any), `reactions`, and `origin`. Messages from you carry an `origin`:
@@ -52,7 +54,7 @@ watching it with `view_clip`. View a photo or video before you send it. Telegram
 exactly as written, so do not use Markdown.
 """
 
-agent = Agent(deps_type=Deps, tools=TOOLS, name="chat")
+agent = Agent(deps_type=Deps, tools=TOOLS, capabilities=[WebSearch()], name="chat")
 
 
 def analysis_state(conn: sqlite3.Connection) -> str:
