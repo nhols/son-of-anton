@@ -2,7 +2,7 @@
   "name": "son-of-anton-bridge",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node --env-file=../.env server.mjs" },
+  "scripts": { "start": "node --env-file=../.env.local server.mjs" },
   "engines": { "node": ">=24" },
   "dependencies": { "@mega-yfue/eufy-sdk": "0.8.0" }
 }

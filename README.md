@@ -3,11 +3,12 @@
 A small home-camera agent. It analyses each doorbell clip, alerts a Telegram group when it
 matters, and chats there with tools for history, clips, memories, recurring jobs and pausing.
 
-One Python process, one thin Node bridge to Eufy, one SQLite file. Design: [docs/PLAN.md](docs/PLAN.md).
+One Python process, one thin Node bridge to Eufy, one SQLite file.
 
 ## Run locally
 
-Copy `.env.example` to `.env.local` and fill it in.
+Copy `.env.example` to `.env.local` and fill it in. A local run shares the Eufy account with
+the server: read [docs/LOCAL.md](docs/LOCAL.md) first.
 
 ```sh
 cd bridge && npm ci && npm start                 # Eufy bridge on localhost:3200

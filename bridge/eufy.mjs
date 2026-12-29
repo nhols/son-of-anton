@@ -11,6 +11,8 @@ export const eufy = new EufyMega({
   email: process.env.EUFY_EMAIL,
   password: process.env.EUFY_PASSWORD,
   countryCode: process.env.EUFY_COUNTRY ?? 'GB',
+  // Eufy sends pushes to the last login per account and device id, so each machine needs its own.
+  openudid: process.env.EUFY_OPENUDID,
   store: new FileSessionStore(resolve(DATA, 'eufy-session.json')),
   pushStore: new FileFcmStore(resolve(DATA, 'eufy-push.json')),
   pollMs: 0,

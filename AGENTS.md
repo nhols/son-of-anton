@@ -1,7 +1,8 @@
 # Son of Anton
 
-One Python process, one thin Node Eufy bridge, one SQLite file. Design: docs/PLAN.md.
+One Python process, one thin Node Eufy bridge, one SQLite file.
 
+- Look in `docs/` before you start: it holds tips on running locally and deploying.
 - Keep it small. Prefer deleting code to adding it; propose plan changes explicitly.
 - Small modules in nested packages, no monolithic files. Use what libraries provide before writing your own.
 - Checks: `uv run ruff check .`, `uv run ruff format --check .`, `uv run ty check`, `uv run pytest`.
