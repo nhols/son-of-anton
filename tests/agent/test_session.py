@@ -266,6 +266,28 @@ async def test_it_can_remember_pause_for_a_while_and_schedule_jobs(group: Group)
     assert "- [1] The red hatchback belongs to a relative." in group.script.instructions
 
 
+@STEPS(
+    "group",
+    [
+        [
+            ("flag_for_eval", {"analysis_id": 812, "note": "That was a neighbour, not a courier."}),
+            ("flag_for_eval", {"analysis_id": 999, "note": "Wrong."}),
+        ]
+    ],
+    indirect=True,
+)
+async def test_it_can_flag_a_clip_for_evals(group: Group) -> None:
+    group.analysed(alert_sent=True)
+    group.says(60, "that was the neighbour, flag it for evals")
+    await group.session.idle()
+
+    assert "Flagged analysis 812 for evals as [1]" in group.script.said(1)
+    assert "No analysis 999" in group.script.said(2)
+    assert group.conn.execute("SELECT analysis_id, note FROM eval_flags").fetchall() == [
+        (812, "That was a neighbour, not a courier.")
+    ]
+
+
 @STEPS("group", [[("send_message", {"text": "A quiet week."})]], indirect=True)
 async def test_a_scheduled_job_runs_the_agent_and_its_posts_are_marked_as_the_jobs(
     group: Group,

@@ -18,6 +18,11 @@ def save(conn: sqlite3.Connection, clip: Clip, analysis: Analysis) -> int:
     return cursor.lastrowid
 
 
+def not_alerted(conn: sqlite3.Connection, analysis_id: int, reason: str) -> None:
+    """Keep the notifier's reason for sending nothing about a clip."""
+    conn.execute("UPDATE analyses SET no_alert_reason = ? WHERE id = ?", (reason, analysis_id))
+
+
 def search(
     conn: sqlite3.Connection,
     *,
@@ -41,12 +46,20 @@ def search(
         ]
     )
     rows = conn.execute(
-        "SELECT a.id, a.record_id, coalesce(c.name, a.device_sn), a.started_at, a.result "
+        "SELECT a.id, a.record_id, coalesce(c.name, a.device_sn), a.started_at, a.result, "
+        "a.no_alert_reason "
         "FROM analyses a LEFT JOIN cameras c ON c.device_sn = a.device_sn "
         f"WHERE {clause} ORDER BY a.started_at DESC LIMIT ?",
         [*args, limit],
     )
     return [
-        {"id": row_id, "record_id": record_id, "camera": camera, "at": at, **json.loads(result)}
-        for row_id, record_id, camera, at, result in rows
+        {
+            "id": row_id,
+            "record_id": record_id,
+            "camera": camera,
+            "at": at,
+            **json.loads(result),
+            "no_alert_reason": reason,
+        }
+        for row_id, record_id, camera, at, result, reason in rows
     ]

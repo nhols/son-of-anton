@@ -1,6 +1,6 @@
 """The agent's tools, grouped by what they touch."""
 
-from son_of_anton.agent.tools import control, lookup, memory, messaging, schedules, viewing
+from son_of_anton.agent.tools import control, evals, lookup, memory, messaging, schedules, viewing
 
 TOOLS = [
     *messaging.TOOLS,
@@ -8,6 +8,7 @@ TOOLS = [
     *lookup.TOOLS,
     *control.TOOLS,
     *memory.TOOLS,
+    *evals.TOOLS,
     *schedules.TOOLS,
 ]
 

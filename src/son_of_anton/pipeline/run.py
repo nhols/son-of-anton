@@ -46,6 +46,8 @@ class Pipeline:
             bookings=await self.bookings.describe(clip.started_at) if self.bookings else None,
         )
         log.info("clip %s: %s", clip.record_id, decision)
+        if isinstance(decision, notify.NoNotification):
+            analyses.not_alerted(self.conn, analysis_id, decision.explanation)
         if self.feed and result.parking:
             await self.feed.publish(self.conn, clip.started_at)
         return result

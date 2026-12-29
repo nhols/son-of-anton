@@ -11,6 +11,7 @@ from son_of_anton import clock, storage
 from son_of_anton.storage import (
     analyses,
     cameras,
+    database,
     members,
     memories,
     messages,
@@ -29,6 +30,23 @@ def test_video_pause_defaults_off_and_persists(tmp_path: Path) -> None:
     assert settings.video_paused(conn) is False
     settings.set_video_paused(conn, True)
     assert settings.video_paused(storage.connect(path)) is True
+
+
+def test_a_database_from_before_migrations_is_brought_up_to_date(tmp_path: Path) -> None:
+    path = tmp_path / "argus.db"
+    old = sqlite3.connect(path)
+    old.executescript(database.ORIGINAL)
+    old.execute(
+        "INSERT INTO analyses (id, device_sn, started_at, result) VALUES (1, 'C', '', '{}')"
+    )
+    old.commit()
+    old.close()
+
+    analyses.not_alerted(storage.connect(path), 1, "Routine.")
+    conn = storage.connect(path)
+
+    assert analyses.search(conn)[0]["no_alert_reason"] == "Routine."
+    assert conn.execute("PRAGMA user_version").fetchone() == (len(database.MIGRATIONS),)
 
 
 def test_prompts_fall_back_to_the_default_until_set(conn: sqlite3.Connection) -> None:

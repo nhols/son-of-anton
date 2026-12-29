@@ -21,7 +21,7 @@ def allow_unknown_recordings(conn: sqlite3.Connection) -> None:
         return
     conn.executescript(
         "BEGIN; ALTER TABLE analyses RENAME TO analyses_old;"
-        + storage.database.SCHEMA.split("CREATE TABLE IF NOT EXISTS members")[0]
+        + storage.database.ORIGINAL.split("CREATE TABLE IF NOT EXISTS members")[0]
         + "INSERT INTO analyses SELECT * FROM analyses_old; DROP TABLE analyses_old; COMMIT;"
     )
 

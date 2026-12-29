@@ -86,6 +86,7 @@ async def test_a_notable_clip_is_analysed_saved_and_sent(
     assert sender.sent == [(clip.path, "A white SUV has parked in your spot.", "camera", 1)]
     saved = conn.execute("SELECT record_id, device_sn, result FROM analyses").fetchall()
     assert [(row[0], row[1]) for row in saved] == [(7, CAMERA)]
+    assert conn.execute("SELECT no_alert_reason FROM analyses").fetchall() == [(None,)]
     assert json.loads(saved[0][2])["parking"] == PARKING
 
     parking, scene, notifier = fake.calls
@@ -108,7 +109,7 @@ async def test_a_routine_clip_is_saved_but_not_sent(conn: sqlite3.Connection, cl
     await Pipeline(conn, fake.model, sender).process(clip)
 
     assert sender.sent == []
-    assert conn.execute("SELECT count(*) FROM analyses").fetchone() == (1,)
+    assert conn.execute("SELECT no_alert_reason FROM analyses").fetchall() == [("Routine.",)]
 
 
 async def test_a_camera_without_a_parking_spot_skips_the_parking_agent(

@@ -39,6 +39,8 @@ async def get_analyses(
     """Read what the video pipeline wrote about past clips: one by id, or a search.
 
     `since` and `until` are ISO timestamps. `text` matches words in the description or plate.
+    `no_alert_reason` is why the notifier sent nothing about a clip; it is empty for a clip that
+    was alerted, and for older clips.
     """
     return analyses.search(
         ctx.deps.conn,

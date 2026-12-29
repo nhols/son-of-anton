@@ -1,9 +1,9 @@
-"""Opens the database and creates its tables."""
+"""Opens the database and brings its tables up to date."""
 
 import sqlite3
 from pathlib import Path
 
-SCHEMA = """
+ORIGINAL = """
 CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -84,11 +84,29 @@ CREATE TABLE IF NOT EXISTS pushes (
 );
 """
 
+# Applied in order, once each; the database remembers how many it has had. Only ever add to the end.
+MIGRATIONS = [
+    ORIGINAL,
+    """
+    CREATE TABLE eval_flags (
+        id          INTEGER PRIMARY KEY,
+        analysis_id INTEGER NOT NULL REFERENCES analyses (id),
+        note        TEXT NOT NULL,           -- what was wrong, or what it should have been
+        created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    """,
+    # Why the notifier sent nothing about the clip; empty if it alerted.
+    "ALTER TABLE analyses ADD COLUMN no_alert_reason TEXT;",
+]
+
 
 def connect(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path, isolation_level=None)
-    conn.executescript(SCHEMA)
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    for number, migration in enumerate(MIGRATIONS[version:], version + 1):
+        conn.executescript(migration)
+        conn.execute(f"PRAGMA user_version = {number}")
     return conn
 
 
