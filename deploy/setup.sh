@@ -1,7 +1,7 @@
 #!/bin/sh
 # One-off, on the server as root: installs what the app needs and registers its two services.
-# It starts nothing. Before running it, add the server's deploy key to the GitHub repo
-# (see docs/DEPLOY.md).
+# It starts nothing; deploy/deploy.sh sends the settings and starts the services. Before running
+# it, add the server's deploy key to the GitHub repo (see docs/DEPLOY.md).
 set -eu
 
 REPO=${1:?usage: setup.sh git@github.com:OWNER/son-of-anton.git}
@@ -25,4 +25,4 @@ systemctl restart systemd-journald
 systemctl enable son-of-anton-bridge son-of-anton
 
 sudo -u anton sh -c "cd $APP && uv sync --frozen --no-dev && cd bridge && npm ci --omit=dev"
-echo "Installed. Copy .env and data/ into $APP, then: systemctl start son-of-anton-bridge son-of-anton"
+echo "Installed. From your own machine, fill in .env and run: deploy/deploy.sh <host>"

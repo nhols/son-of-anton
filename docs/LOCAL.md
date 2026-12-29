@@ -6,7 +6,7 @@ interfere with it. These are the differences that keep the two apart.
 ## Rules
 
 - Always use `.env.local`: `npm start` in `bridge/`, and `uv run --env-file .env.local ...`.
-  `.env` is the server's file; keep the copy here only to edit and send to the server.
+  `.env` is the server's file: edit it here and `deploy/deploy.sh` sends it to the server.
 - Never copy `data/eufy-session.json` or `data/eufy-push.json` between machines.
 - Stop the local bridge when you are done. It holds a live Eufy login while it runs.
 
