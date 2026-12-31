@@ -5,7 +5,7 @@ import json
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 import boto3
@@ -15,15 +15,15 @@ log = logging.getLogger(__name__)
 UNAVAILABLE = "Bookings could not be loaded, so do not say whether a car matches a booking."
 
 
-def on_day(document: dict[str, Any] | list[Any], day: datetime) -> list[dict[str, Any]]:
-    """The bookings that cover a day, cut down to what identifies the car and when it is due."""
+def between(document: dict[str, Any] | list[Any], first: date, last: date) -> list[dict[str, Any]]:
+    """Bookings touching these days, cut down to what identifies the car and when it is due."""
     items = document.get("items", []) if isinstance(document, dict) else document
     found = []
     for booking in items:
         start, end = booking.get("start_date"), booking.get("end_date")
         if booking.get("status") == "cancelled" or not start or not end:
             continue
-        if not _parse(start).date() <= day.date() <= _parse(end).date():
+        if _parse(start).date() > last or _parse(end).date() < first:
             continue
         vehicle = booking.get("vehicle", {}).get("data", {})
         found.append(
@@ -53,10 +53,13 @@ class Bookings:
         client = boto3.client("s3")
         return cls(lambda: client.get_object(Bucket=bucket, Key=key)["Body"].read())
 
+    async def load(self) -> dict[str, Any] | list[Any]:
+        return json.loads(await asyncio.to_thread(self.fetch))
+
     async def describe(self, day: datetime) -> str:
         """What the notifier is told about that day's bookings."""
         try:
-            found = on_day(json.loads(await asyncio.to_thread(self.fetch)), day)
+            found = between(await self.load(), day.date(), day.date())
         except Exception:
             log.exception("could not load bookings")
             return UNAVAILABLE

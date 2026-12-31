@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pydantic_ai import ModelRetry
 
 from son_of_anton.eufy import Bridge
+from son_of_anton.justpark import Bookings
 from son_of_anton.storage import cameras, messages
 from son_of_anton.telegram import Chat, Media
 
@@ -15,6 +16,7 @@ class Deps:
     conn: sqlite3.Connection
     chat: Chat
     bridge: Bridge
+    bookings: Bookings | None = None
     origin: str = messages.CHAT
     schedule_id: int | None = None  # set when a scheduled job started the run
     media: dict[str, Media] = field(default_factory=dict)

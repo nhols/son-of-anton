@@ -37,6 +37,9 @@ async def run(settings: Settings) -> None:
     clock.load(conn)
     async with AsyncExitStack() as stack, asyncio.TaskGroup() as tasks:
         bridge = await stack.enter_async_context(Bridge(settings.bridge_url))
+        bookings = None
+        if settings.bookings_bucket:
+            bookings = Bookings.from_s3(settings.bookings_bucket, settings.bookings_key)
         chat = session = None
         account = (settings.r2_endpoint, settings.r2_key_id, settings.r2_secret)
         if settings.telegram_token and settings.telegram_chat_id:
@@ -44,11 +47,8 @@ async def run(settings: Settings) -> None:
             telegram = Application.builder().token(settings.telegram_token).build()
             await stack.enter_async_context(telegram)
             chat = Chat(telegram.bot, group, conn)
-            session = Session(conn, chat, bridge, models.build(settings.chat_model))
+            session = Session(conn, chat, bridge, models.build(settings.chat_model), bookings)
             tasks.create_task(listen_to_chat(telegram, group, conn, session.notify))
-        bookings = None
-        if settings.bookings_bucket:
-            bookings = Bookings.from_s3(settings.bookings_bucket, settings.bookings_key)
         feed = None
         if settings.feed_enabled:
             where = (settings.feed_bucket, settings.feed_prefix)

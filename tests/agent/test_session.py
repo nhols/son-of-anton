@@ -12,6 +12,7 @@ from telegram import Bot, Update
 from son_of_anton.agent import Session
 from son_of_anton.agent import chat as chat_agent
 from son_of_anton.eufy import Bridge
+from son_of_anton.justpark import Bookings
 from son_of_anton.storage import cameras, memories, messages, prompts, schedules, settings
 from son_of_anton.telegram import Chat
 from son_of_anton.telegram.recorder import record
@@ -264,6 +265,45 @@ async def test_it_can_remember_pause_for_a_while_and_schedule_jobs(group: Group)
     group.says(61, "thanks")
     await group.session.idle()
     assert "- [1] The red hatchback belongs to a relative." in group.script.instructions
+
+
+@STEPS(
+    "group",
+    [
+        [
+            ("get_bookings", {"since": "2026-12-31"}),
+            ("get_bookings", {"since": "2027-01-01", "until": "2027-01-07"}),
+        ]
+    ],
+    indirect=True,
+)
+async def test_it_can_look_up_bookings(group: Group) -> None:
+    booking = {
+        "start_date": "2026-12-31T18:00:00+00:00",
+        "end_date": "2026-12-31T20:00:00+00:00",
+        "vehicle": {"data": {"registration": "AB12 CDE"}},
+    }
+    document = {"fetchedAt": "2026-12-29T20:39:19Z", "items": [booking]}
+    group.session.bookings = Bookings(lambda: json.dumps(document).encode())
+    group.says(60, "is that car booked?")
+    await group.session.idle()
+
+    assert "AB12 CDE" in group.script.said(1) and "2026-12-29T20:39:19Z" in group.script.said(1)
+    assert "'bookings': []" in group.script.said(2)
+
+
+@STEPS("group", [[("get_bookings", {"since": "2026-12-31"})]], indirect=True)
+@STEPS("broken", [False, True])
+async def test_missing_bookings_are_not_mistaken_for_none(group: Group, broken: bool) -> None:
+    def fail() -> bytes:
+        raise OSError("no network")
+
+    group.session.bookings = Bookings(fail) if broken else None
+    group.says(60, "is that car booked?")
+    await group.session.idle()
+
+    expected = "could not be loaded" if broken else "not set up"
+    assert expected in group.script.said(1)
 
 
 @STEPS("group", [[]], indirect=True)

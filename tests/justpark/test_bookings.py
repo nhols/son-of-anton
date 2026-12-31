@@ -1,8 +1,8 @@
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
-from son_of_anton.justpark import Bookings, on_day
+from son_of_anton.justpark import Bookings, between
 
 TODAY = datetime(2026, 12, 28, 14, 0, tzinfo=UTC)
 
@@ -28,7 +28,7 @@ DOCUMENT = {
 
 
 def test_only_live_bookings_covering_the_day_are_kept() -> None:
-    assert on_day(DOCUMENT, TODAY) == [
+    assert between(DOCUMENT, TODAY.date(), TODAY.date()) == [
         {
             "driver_name": "The driver",
             "start_time": "28/12/2026 08:00",
@@ -39,6 +39,11 @@ def test_only_live_bookings_covering_the_day_are_kept() -> None:
             "vehicle_registration": "AB12 CDE",
         }
     ]
+
+
+def test_a_range_takes_in_every_booking_touching_it() -> None:
+    starts = [b["start_time"] for b in between(DOCUMENT, date(2026, 12, 28), date(2027, 1, 2))]
+    assert starts == ["28/12/2026 08:00", "29/12/2026 08:00"]
 
 
 async def test_the_notifier_is_told_todays_bookings_or_that_there_are_none() -> None:
